@@ -1,0 +1,63 @@
+; 모든 릴레이(0~7)를 60초 동안 켰다가 끄기
+sendln ''
+wait '>'
+sendln 'relay writeall ff'
+wait '>'
+pause 60
+sendln 'relay writeall 00'
+wait '>'
+
+; 모든 릴레이를 끄고 60초 동안 꺼진 상태 유지
+sendln ''
+wait '>'
+sendln 'relay writeall 00'
+wait '>'
+pause 60
+sendln 'relay readall'
+wait '>'
+
+; 0번 릴레이를 60초 동안 켰다가 끄기
+sendln ''
+wait '>'
+sendln 'relay on 0'
+wait '>'
+pause 60
+sendln 'relay off 0'
+wait '>'
+
+; 0번, 3번 릴레이를 60초 동안 켰다가 끄기
+; writeall 09 = 0번 비트(01) + 3번 비트(08), 나머지는 끔
+sendln ''
+wait '>'
+sendln 'relay writeall 09'
+wait '>'
+pause 60
+sendln 'relay writeall 00'
+wait '>'
+
+; 1~4번 동작을 차례로 실행 (총 약 4분)
+sendln ''
+wait '>'
+
+; 1) 0번만 60초 켜기
+sendln 'relay writeall 01'
+wait '>'
+pause 60
+
+; 2) 0번, 3번 60초 켜기
+sendln 'relay writeall 09'
+wait '>'
+pause 60
+
+; 3) 전체 60초 켜기
+sendln 'relay writeall ff'
+wait '>'
+pause 60
+
+; 4) 전체 60초 끄기
+sendln 'relay writeall 00'
+wait '>'
+pause 60
+
+sendln 'relay readall'
+wait '>'
