@@ -1,0 +1,38 @@
+﻿번호,품명,사양,필요,보유,살_금액,구분,스위치_확인_회로,구매처,링크
+B1,게이지 튜브 (센서),"DV-4, 5, 6 중 A1과 같은 번호",1,확인 안 됨,해외 참고 $112.00,필수,,infoRAD 견적,https://www.pacifictestandmeasurement.com/teledyne-hastings-dv-6m-vacuum-gauge-tubebr-55-38-p-11696.html
+A1,DAVC 본체 (센서 리더기),"DAVC-4, 5, 6 중 하나",1,확인 안 됨,해외 참고 $746.20,필수,,infoRAD 견적,https://www.idealvac.com/en-us/Teledyne-Hastings-Digital-DAVC-6-Vacuum-Gauge-Controller-Torr-for-DV-series-Gauge-Tubes-PN:-DVAC-6-01-04/pp/P1011803
+W1,DAVC 케이블,"CB-DAVC-1.5m, 15핀",1,확인 안 됨,해외 참고 $178.09,필수,,infoRAD 견적,https://www.idealvac.com/en-us/Teledyne-Hastings-Digital-AVC-cable-for-DV-4-DV-5-DV-6-Thermocouple-Gauges-Controller-15-Meter-Long-PN:-CB-DAVC-15M/pp/P1011701
+V1,진공 피팅과 실링,튜브와 챔버 포트 규격에 맞춤,1,확인 안 됨,규격 정한 뒤,필수,,,
+V2,진공 펌프와 챔버,게이지 범위까지 도달하는 것,1,확인 안 됨,견적 필요,필수,,,
+PC1,노트북,USB-A 포트 2개,1,확인 안 됨,보유품 사용,필수,,,
+A2,USB-RS232 변환기,RS232 쪽 단자 사용 (TTL 아님),1,없음,9900,필수,,디바이스마트,https://www.devicemart.co.kr/goods/view?no=14120456
+A3,USB 디지털 입출력 모듈,"요청 사양: 24V 입력, 24V 0.1A 이상 출력. 링크 제품은 출력만 있음",1,없음,5500,필수,,디바이스마트,https://www.devicemart.co.kr/goods/view?no=15588595
+J1,24V 전원 어댑터,"DC 24V 1A 이상, 5.5×2.1mm",1,1,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=12233751
+J2,DC 잭 단자 변환기,"5.5×2.1mm 암, 단자 2P",1,1,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=12798088
+FH1,퓨즈 홀더,5×20mm 전선형,1,없음,726,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=35327
+F1,퓨즈,"5×20mm, 500mA",3,없음,363,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=4540
+D1,역접속 보호 다이오드,1N5819,2,2,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=27
+D2,과전압 보호 TVS,P6KE30A 단방향,2,없음,1892,필수,,디바이스마트,https://www.devicemart.co.kr/goods/search?search_text=P6KE30A
+C1,전해 커패시터,"100µF, 50V",2,없음,660,필수,,디바이스마트,https://www.devicemart.co.kr/goods/view?no=12211043
+C2,세라믹 커패시터,"100nF, 50V",2,없음,330,필수,,디바이스마트,https://www.devicemart.co.kr/goods/view?no=1399
+K1,릴레이,Omron MY4ZN DC24V,1,없음,13600,필수,O,영풍산전,https://shopyp.co.kr/product/detail.html?product_no=1600
+X1,릴레이 소켓,PYF14A 호환 14핀,1,없음,5150,필수,O,쿠팡,https://www.coupang.com/vp/products/9831990007?itemId=29449181721&vendorItemId=96358550599
+U1,포토커플러,"PC817C, DIP-4",2,없음,220,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=3581
+Q1,NPN 트랜지스터,"2N2222A 계열, 40V",2,없음,550,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=3247
+D3,코일 보호 다이오드,1N4007,3,없음,220,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=3011
+"R1, R4, R5",저항 4.7kΩ,"4.7kΩ, 1/2W",5,5,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=983
+"R2, R3",저항 10kΩ,"10kΩ, 1/8W",4,4,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=2133
+SW1,시험 버튼,택트 스위치 6×6mm,2,없음,440,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=15959206
+LED1,녹색 LED,5mm,2,2,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=3219
+LED2,적색 LED,5mm,2,2,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=3218
+BB1,브레드보드,830홀,1,1,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=1322408
+W2,점퍼선,수-수,1,1,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=1321196
+W3,단선 전선,"0.6mm 단선, 적·흑·백",1,1,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=1153807
+TB1~TB5,나사 단자대,"2P, 5.08mm",5,없음,1100,권장,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=10832973
+WG1~WG4,레버형 커넥터,4선 결합,4,없음,1012,권장,,디바이스마트,https://www.devicemart.co.kr/goods/view?no=10911192
+E1,페룰 단자,AWG22용,10,10,0,권장,,,
+E2,수축 튜브,2~5mm 혼합,1,1,0,권장,,디바이스마트,https://www.devicemart.co.kr/goods/view?no=1320936
+T1,멀티미터,"DC 전압, 저항",1,1,0,필수,O,다나와 최저가,https://prod.danawa.com/info/?pcode=6245217
+T2,와이어 스트리퍼,AWG20~30,1,1,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=1330597
+T3,소형 드라이버,"일자 2.5mm, 십자",1,1,0,필수,O,디바이스마트,https://www.devicemart.co.kr/goods/view?no=14113331
+T4,페룰 압착기,AWG22 포함,1,1,0,권장,,쿠팡 해외,https://prod.danawa.com/bridge/go_link_goods.php?cate_c1=57906&cate_c2=59491&cate_c3=0&cate_c4=0&cmpny_c=TP40F&link_prod_c=I26230317913
