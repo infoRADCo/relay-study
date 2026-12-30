@@ -1,0 +1,13 @@
+Version 4
+SymbolType BLOCK
+RECTANGLE Normal -32 -10 32 10
+LINE Normal -48 0 48 0
+WINDOW 0 -32 -32 Left 2
+SYMATTR Prefix X
+SYMATTR Value FUSE500
+PIN -48 0 NONE 8
+PINATTR PinName 1
+PINATTR SpiceOrder 1
+PIN 48 0 NONE 8
+PINATTR PinName 2
+PINATTR SpiceOrder 2

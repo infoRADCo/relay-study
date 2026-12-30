@@ -1,0 +1,178 @@
+* ============================================================
+* MY4Z vacuum relay system - LTspice model library
+* [DS]  value taken from a manufacturer datasheet / manual
+* [EST] typical or assumed value: replace with a measurement
+* ============================================================
+
+* --- D1 1N5819 schottky, D3 1N4007, D2 P6KE30A TVS ------------
+.model M1N5819 D(Is=31.7u Rs=0.051 N=1.373 Cjo=110p M=0.35 Vj=0.35 Eg=0.69 Xti=2 BV=40 IBV=1m)
+.model M1N4007 D(Is=7.03n Rs=0.034 N=1.808 Cjo=10p M=0.5 Vj=0.7 BV=1000 IBV=5u TT=5u)
+* P6KE30A: breakdown about 30 V at 1 mA, about 41 V at 14.5 A
+.model MP6KE30A D(Is=1n Rs=0.75 N=1.1 Cjo=1n BV=30 IBV=1m)
+* --- LED1 green, LED2 red (5 mm, about 2.1 V / 1.9 V at 5 mA) [EST]
+.model MLEDG D(Is=1.2e-20 N=2 Rs=5 Cjo=20p)
+.model MLEDR D(Is=6e-19 N=2 Rs=5 Cjo=20p)
+* --- Q1 2N2222A ------------------------------------------------
+.model M2N2222A NPN(Is=14.34f Xti=3 Eg=1.11 Vaf=74.03 Bf=255.9 Ne=1.307 Ise=14.34f Ikf=0.2847 Xtb=1.5 Br=6.092 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=7.306p Mjc=0.3416 Vjc=0.75 Fc=0.5 Cje=22.01p Mje=0.377 Vje=0.75 Tr=46.91n Tf=411.1p Itf=0.6 Vtf=1.7 Xtf=3 Rb=10)
+
+* --- U1 PC817C optocoupler  pins: 1=A 2=K 4=C 3=E ---------------
+* CTR = 2.0 to 4.0 (C rank) [DS]
+.subckt PC817C A K C E params: CTR=3
+D1 A x MOPTOLED
+VS x K 0
+F1 C b VS {CTR/301}
+Q1 C b E MOPTOQ
+.model MOPTOLED D(Is=1.5p N=1.95 Rs=1 Cjo=30p BV=6 IBV=10u)
+.model MOPTOQ NPN(Is=10f Bf=300 Vaf=100 Rc=5 Cje=300p Cjc=5p Tf=1n)
+.ends
+
+* --- F1 fuse 500 mA with thermal trip (I2t behaviour) [EST] -----
+.subckt FUSE500 1 2 params: RCOLD=0.3 I2T=0.5 IMIN=0.75
+VS 1 a 0
+S1 a 2 ok 0 MSF
+.model MSF SW(Ron=0.3 Roff=100Meg Vt=0.5 Vh=0)
+BH 0 h I=I(VS)*I(VS)
+CH h 0 1
+RH h 0 {I2T/(IMIN*IMIN)}
+BL q 0 V=0.5*(1+tanh(200*(V(h)/I2T+2*V(ql)-1)))
+RL q ql 1k
+CL ql 0 1u
+BO ok 0 V=1-V(ql)
+.ends
+
+* --- SW1 push button / A3 USB relay contact ---------------------
+.subckt BUTTON A B CTL
+S1 A B CTL 0 MSB
+R1 CTL 0 1Meg
+.model MSB SW(Ron=0.1 Roff=100Meg Vt=0.5 Vh=0.1)
+.ends
+.subckt USBRELAY NO COM CMD
+* 5 ms operate delay, 0.1 ohm contact [EST]
+R1 CMD c 7.2k
+C1 c 0 1u
+S1 NO COM c 0 MSU
+.model MSU SW(Ron=0.1 Roff=100Meg Vt=0.5 Vh=0.05)
+.ends
+
+* --- B1 DV-6 thermocouple gauge tube ------------------------------
+* V(P): chamber pressure, 1 V = 1 Torr
+* 10 mV at full vacuum, 0.61 mV at 760 Torr; PH = mid-curve pressure [EST]
+.subckt DV6TUBE P TCP TCN params: PH=0.15 TAU=0.1
+B1 e 0 V=0.61m+9.39m/(1+max(V(P),0)/PH)
+R1 e f 100k
+C1 f 0 {TAU/100k}
+E1 g TCN f 0 1
+R2 g TCP 5
+R3 P 0 1G
+R4 TCN 0 1Meg
+.ends
+
+* --- A1 DAVC-6 gauge controller -----------------------------------
+* pins: 3(+) 4(-) 2(brown, ON when P<=SP) 1(gray, ON when P>SP)
+* PW = 0.7 W [DS], supply 11-32 V [DS]
+* HYS (fraction), TF (filter), TBOOT are NOT in the manual [EST]
+.subckt DAVC6 VP GN ALM2 ALM1 TCP TCN SP PRD params: PW=0.7 HYS=0.02 TF=0.05 TBOOT=0.15 PH=0.15
+BPS VP GN I=PW/max(V(VP,GN),11)*0.5*(1+tanh(2*(V(VP,GN)-9.5)))
+BPG pg 0 V=0.5*(1+tanh(2*(V(VP,GN)-10.5)))
+RPG pg rdy 100k
+CPG rdy 0 {TBOOT/69.3k}
+BP pr 0 V=min(max(PH*(9.39m/max(V(TCP,TCN)-0.61m,1u)-1),0),1.2)
+RP pr PRD 100k
+CP PRD 0 {TF/100k}
+RIN TCP TCN 100k
+BC s 0 V=0.5*(1+tanh(300*(V(SP)*(1+HYS*V(st))-V(PRD))/max(V(SP),1m)))
+RC s st 1k
+CC st 0 1u
+B2 c2 0 V=V(st)*V(rdy)
+B1 c1 0 V=(1-V(st))*V(rdy)
+S2 ALM2 o2 c2 0 MSOC
+S1 ALM1 o1 c1 0 MSOC
+VO2 o2 GN 0.1
+VO1 o1 GN 0.1
+.model MSOC SW(Ron=5 Roff=100Meg Vt=0.5 Vh=0.1)
+.ends
+
+* --- K1 Omron MY4ZN DC24V, 4PDT  -----------------------------------
+* coil 650 ohm, L = 3.2 H (released) / 5.72 H (operated) [DS]
+* IOP: pull-in current, IRL: drop-out current [EST, inside the 80%/10% limits of the DS]
+* V(x) inside = armature position, 0 released, 1 operated. Contacts bounce.
+.subckt MY4ZN 14 13 9 5 1 10 6 2 11 7 3 12 8 4 params: RCOIL=650 LOFF=3.2 LON=5.72 IOP=22m IRL=8m
+RC 14 m {RCOIL}
+BL m 13 I=V(phi)/(LOFF+(LON-LOFF)*min(max(V(x),0),1))
+GP 0 phi m 13 1m
+CP phi 0 1m
+RP phi 0 1Meg
+* built-in indicator LED [EST]
+RI 14 i1 10k
+DI i1 13 MLEDG
+* armature: flux threshold with natural hysteresis, then spring-mass
+BT t 0 V=0.5*(1+tanh(400*(V(phi)/(LOFF*IOP)-1+(1-LON*IRL/(LOFF*IOP))*V(tf))))
+RT t tf 1k
+CT tf 0 0.1u
+RD tf d 2k
+CD d 0 1u
+E1 e 0 d 0 1
+RM e y 400
+LM y x 1
+CM x 0 1u
+XA 9 5 1 x CONTACTS
+XB 10 6 2 x CONTACTS
+XC 11 7 3 x CONTACTS
+XD 12 8 4 x CONTACTS
+.ends
+.subckt CONTACTS COM NO NC x
+B1 cno 0 V=V(x)
+B2 cnc 0 V=1-V(x)
+S1 COM NO cno 0 MSC1
+S2 COM NC cnc 0 MSC2
+R1 COM 0 1G
+R2 NO 0 1G
+R3 NC 0 1G
+.model MSC1 SW(Ron=0.05 Roff=100Meg Vt=0.9 Vh=0.02)
+.model MSC2 SW(Ron=0.05 Roff=100Meg Vt=0.75 Vh=0.02)
+.ends
+
+
+
+* --- RS232 link (9600 8N1). TTL-side data, 1 = idle/mark -------------
+* sends the characters b'P\r'
+.subckt PCDATA D
+V1 D 0 PWL(
++ 0m 1 1m 1 1.001m 0 1.52083m 0 1.52183m 1 1.625m 1
++ 1.626m 0 1.72917m 0 1.73017m 1 1.83333m 1 1.83433m 0 1.9375m 0
++ 1.9385m 1 2.14583m 1 2.14683m 0 2.25m 0 2.251m 1 2.35417m 1
++ 2.35517m 0 2.45833m 0 2.45933m 1 2.66667m 1 2.66767m 0 3.08333m 0
++ 3.08433m 1
++ )
+.ends
+* sends the characters b'0.500\r'
+.subckt DAVCDATA D
+V1 D 0 PWL(
++ 0m 1 6m 1 6.001m 0 6.52083m 0 6.52183m 1 6.72917m 1
++ 6.73017m 0 6.9375m 0 6.9385m 1 7.14583m 1 7.14683m 0 7.35417m 0
++ 7.35517m 1 7.66667m 1 7.66767m 0 7.77083m 0 7.77183m 1 7.875m 1
++ 7.876m 0 8.08333m 0 8.08433m 1 8.29167m 1 8.29267m 0 8.39583m 0
++ 8.39683m 1 8.5m 1 8.501m 0 8.60417m 0 8.60517m 1 8.70833m 1
++ 8.70933m 0 8.8125m 0 8.8135m 1 9.02083m 1 9.02183m 0 9.22917m 0
++ 9.23017m 1 9.4375m 1 9.4385m 0 9.95833m 0 9.95933m 1 10.1667m 1
++ 10.1677m 0 10.375m 0 10.376m 1 10.5833m 1 10.5843m 0 11.1042m 0
++ 11.1052m 1 11.3125m 1 11.3135m 0 11.5208m 0 11.5218m 1 11.7292m 1
++ 11.7302m 0 11.8333m 0 11.8343m 1 11.9375m 1 11.9385m 0 12.0417m 0
++ 12.0427m 1 12.25m 1 12.251m 0 12.6667m 0 12.6677m 1
++ )
+.ends
+* driver: mark = -VS, space = +VS, 300 ohm output [EST]
+.subckt RS232TX D OUT params: VS=6
+B1 a 0 V=VS*(1-2*V(D))
+R1 a b 300
+C1 b 0 1n
+R2 b OUT 1
+.ends
+* receiver: 5k load, thresholds about 1.8 V up / 1.2 V down [EST]
+.subckt RS232RX IN D
+R1 IN 0 5k
+S1 D 0 IN 0 MSR
+R2 v D 1k
+V1 v 0 1
+.model MSR SW(Ron=1 Roff=100Meg Vt=1.5 Vh=0.3)
+.ends

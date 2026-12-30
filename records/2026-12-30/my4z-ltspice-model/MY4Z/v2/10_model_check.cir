@@ -1,0 +1,123 @@
+* MY4Z model check: every part model is tested alone and compared with its datasheet
+.lib my4z_models.lib
+.options method=gear
+* ---- U1 PC817C: IF=5mA VCE=5V (current transfer ratio)
+Iu1 0 u1a 5m
+Vu1 u1c 0 5
+XU1 u1a 0 u1c 0 PC817C CTR=3
+* ---- U1: IF=20mA IC=1mA (forward voltage, saturation)
+Iu2 0 u2a 20m
+Iu2c 0 u2c 1m
+XU2 u2a 0 u2c 0 PC817C CTR=3
+* ---- U1 speed: VCE=2V IC=2mA RL=100
+Iu3 0 u3a PULSE(0 0.667m 1 0.1u 0.1u 1m)
+Vu3 u3v 0 2.2
+Ru3 u3v u3c 100
+XU3 u3a 0 u3c 0 PC817C CTR=3
+* ---- D1 1N5819 at 0.1A and 1A, D3 1N4007 at 1A
+Id1 0 d1a 0.1
+D1a d1a 0 M1N5819
+Id2 0 d1b 1
+D1b d1b 0 M1N5819
+Id3 0 d3a 1
+D3a d3a 0 M1N4007
+* ---- D2 P6KE30A at 1mA and 14.4A reverse
+Iz1 0 z1 1m
+D2a 0 z1 MP6KE30A
+Iz2 0 z2 14.4
+D2b 0 z2 MP6KE30A
+* ---- Q1 gain at VCE=10V, saturation at 150mA/15mA
+Iq1 0 q1b 0.8m
+Vq1 q1c 0 10
+Q1a q1c q1b 0 M2N2222A
+Iq2b 0 q2b 15m
+Iq2c 0 q2c 150m
+Q1b q2c q2b 0 M2N2222A
+* ---- LEDs at 4.6 mA
+Il1 0 lg 4.6m
+DL1 lg 0 MLEDG
+Il2 0 lr 4.6m
+DL2 lr 0 MLEDR
+* ---- K1: slow voltage ramp up and down (pull-in and drop-out voltage)
+Vkr kr 0 PWL(0 0 5 24 10 0)
+Vkc kc 0 1
+Rkn kn 0 1k
+Rkm km 0 1k
+XK1 kr 0 kc kn km n1 n2 n3 n4 n5 n6 n7 n8 n9 MY4ZN
+* ---- K1: 24V step (current, operate and release time)
+Vks ks 0 PWL(0 0 2 0 2.00001 24 3 24 3.00001 0)
+Rks1 ks1 0 1k
+Rks2 ks2 0 1k
+XK2 ks 0 kc ks1 ks2 m1 m2 m3 m4 m5 m6 m7 m8 m9 MY4ZN
+* ---- B1 + A1 at five known pressures (1 V = 1 Torr)
+Vp1 p1 0 0.001
+XB1 p1 t1 0 DV6TUBE
+Vp2 p2 0 0.01
+XB2 p2 t2 0 DV6TUBE
+Vp3 p3 0 0.1
+XB3 p3 t3 0 DV6TUBE
+Vp4 p4 0 0.5
+XB4 p4 t4 0 DV6TUBE
+Vp5 p5 0 1
+XB5 p5 t5 0 DV6TUBE
+Va a24 0 24
+Va5 a5 0 24
+Vset set 0 0.5005
+Ra1 a24 o1 4.7k
+Ra2 a24 g1 4.7k
+XA2 a5 0 x2 y2 t2 0 set r2 DAVC6
+XA3 a5 0 x3 y3 t3 0 set r3 DAVC6
+XA4 a5 0 o1 g1 t4 0 set r4 DAVC6
+XA5 a5 0 x5 y5 t5 0 set r5 DAVC6
+Va1 a1 0 24
+XA1 a1 0 x1 y1 t1 0 set r1 DAVC6
+* ---- F1: 0.5A must hold, 1A must open
+If1 0 f1 0.5
+XF1 f1 0 FUSE500
+Vf2 f2 0 1.3
+Rf2 f2 f2x 1
+XF2 f2x 0 FUSE500
+* ---- RS232 driver into 5k receiver
+Vtx dtx 0 0
+XT1 dtx line RS232TX
+XR1 line drx RS232RX
+.tran 0 10 0 1m
+.meas TRAN U1_CTR_percent PARAM -100*icx/5m
+.meas TRAN icx FIND I(Vu1) AT=5
+.meas TRAN U1_VF_20mA FIND V(u2a) AT=5
+.meas TRAN U1_VCEsat FIND V(u2c) AT=5
+.meas TRAN U1_tr TRIG V(u3v,u3c) VAL=0.02 RISE=1 TARG V(u3v,u3c) VAL=0.18 RISE=1
+.meas TRAN U1_tf TRIG V(u3v,u3c) VAL=0.18 FALL=1 TARG V(u3v,u3c) VAL=0.02 FALL=1
+.meas TRAN D1_VF_0A1 FIND V(d1a) AT=5
+.meas TRAN D1_VF_1A FIND V(d1b) AT=5
+.meas TRAN D3_VF_1A FIND V(d3a) AT=5
+.meas TRAN D2_VBR_1mA FIND V(z1) AT=5
+.meas TRAN D2_VC_14A4 FIND V(z2) AT=5
+.meas TRAN Q1_IC FIND -I(Vq1) AT=5
+.meas TRAN Q1_hFE PARAM Q1_IC/0.8m
+.meas TRAN Q1_VCEsat FIND V(q2c) AT=5
+.meas TRAN Q1_VBEsat FIND V(q2b) AT=5
+.meas TRAN LED_green_V FIND V(lg) AT=5
+.meas TRAN LED_red_V FIND V(lr) AT=5
+.meas TRAN K1_pull_in_V FIND V(kr) WHEN V(kn)=0.5 RISE=1
+.meas TRAN K1_drop_out_V FIND V(kr) WHEN V(km)=0.5 RISE=LAST
+.meas TRAN K1_current FIND -I(Vks) AT=2.9
+.meas TRAN K1_operate_time TRIG V(ks) VAL=12 RISE=1 TARG V(ks1) VAL=0.5 RISE=1
+.meas TRAN K1_release_time TRIG V(ks) VAL=12 FALL=1 TARG V(ks2) VAL=0.5 RISE=1 TD=3
+.meas TRAN B1_mV_1mTorr FIND 1000*V(t1) AT=9
+.meas TRAN B1_mV_10mTorr FIND 1000*V(t2) AT=9
+.meas TRAN B1_mV_100mTorr FIND 1000*V(t3) AT=9
+.meas TRAN B1_mV_500mTorr FIND 1000*V(t4) AT=9
+.meas TRAN B1_mV_1Torr FIND 1000*V(t5) AT=9
+.meas TRAN A1_read_1mTorr FIND V(r1) AT=9
+.meas TRAN A1_read_10mTorr FIND V(r2) AT=9
+.meas TRAN A1_read_100mTorr FIND V(r3) AT=9
+.meas TRAN A1_read_500mTorr FIND V(r4) AT=9
+.meas TRAN A1_read_1Torr FIND V(r5) AT=9
+.meas TRAN A1_supply_W FIND -24*I(Va1) AT=9
+.meas TRAN A1_brown_on_V FIND V(o1) AT=9
+.meas TRAN A1_gray_off_V FIND V(g1) AT=9
+.meas TRAN F1_0A5_drop_V FIND V(f1) AT=9.9
+.meas TRAN F1_1A_time FIND time WHEN V(f2x)=1.0 RISE=LAST
+.meas TRAN RS232_space_V FIND V(line) AT=5
+.end

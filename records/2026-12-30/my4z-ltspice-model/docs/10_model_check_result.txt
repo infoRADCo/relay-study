@@ -1,0 +1,60 @@
+LTspice 26.2.1 for Windows
+Circuit: ...\Documents\LTspice\MY4Z\v2\10_model_check.cir
+Start Time: Wed Dec 30 17:24:25 2026
+Options:method=gear
+solver = Normal
+Maximum thread count: 8
+tnom = 27
+temp = 27
+method = Gear
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping failed to find operating point. Use".option gminsteps=0" to skip all Gmin stepping.
+Starting source stepping with srcstepmethod=0
+Source stepping succeeded in finding the operating point.
+
+
+Files loaded:
+...\Documents\LTspice\MY4Z\v2\10_model_check.cir
+...\Documents\LTspice\MY4Z\v2\my4z_models.lib
+
+u1_ctr_percent: -100*icx/5m=312.549285591
+icx: I(Vu1)=-0.0156274642795 at 5
+u1_vf_20ma: V(u2a)=1.19585669041 at 5
+u1_vcesat: V(u2c)=0.050902299583 at 5
+u1_tr=1.08099914828e-05 FROM 1.0000198107 TO 1.00003062069
+u1_tf=1.64787459971e-05 FROM 1.00100042289 TO 1.00101690163
+d1_vf_0a1: V(d1a)=0.291222214699 at 5
+d1_vf_1a: V(d1b)=0.41888281703 at 5
+d3_vf_1a: V(d3a)=0.911901175976 at 5
+d2_vbr_1ma: V(z1)=30.000749588 at 5
+d2_vc_14a4: V(z2)=41.0476570129 at 5
+q1_ic: -I(Vq1)=0.133210942149 at 5
+q1_hfe: Q1_IC/0.8m=166.513677686
+q1_vcesat: V(q2c)=0.189184620976 at 5
+q1_vbesat: V(q2b)=0.948647201061 at 5
+led_green_v: V(lg)=2.11742401123 at 5
+led_red_v: V(lr)=1.91505539417 at 5
+k1_pull_in_v: V(kr)=14.4926252497 at 3.01929695673
+k1_drop_out_v: V(kr)=5.30105757703 at 8.89561298301
+k1_current: -I(Vks)=0.0384467542171 at 2.9
+k1_operate_time=0.00903799468987 FROM 2.000005 TO 2.00904299469
+k1_release_time=0.0167594404258 FROM 3.000005 TO 3.01676444043
+b1_mv_1mtorr: 1000*V(t1)=9.88688040525 at 9
+b1_mv_10mtorr: 1000*V(t2)=8.87282565236 at 9
+b1_mv_100mtorr: 1000*V(t3)=3.91544960439 at 9
+b1_mv_500mtorr: 1000*V(t4)=0.877872516867 at 9
+b1_mv_1torr: 1000*V(t5)=0.491435872391 at 9
+a1_read_1mtorr: V(r1)=0.00100402219687 at 9
+a1_read_10mtorr: V(r2)=0.0100042959675 at 9
+a1_read_100mtorr: V(r3)=0.100006915629 at 9
+a1_read_500mtorr: V(r4)=0.500026762486 at 9
+a1_read_1torr: V(r5)=1.00006854534 at 9
+a1_supply_w: -24*I(Va1)=0.70000000298 at 9
+a1_brown_on_v: V(o1)=0.125398516655 at 9
+a1_gray_off_v: V(g1)=23.9988765717 at 9
+f1_0a5_drop_v: V(f1)=0.15000000596 at 9.9
+Measurement "f1_1a_time" FAIL'ed
+rs232_space_v: V(line)=5.65930938721 at 5
+
+Total elapsed time: 1.703 seconds.

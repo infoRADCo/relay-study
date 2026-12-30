@@ -1,0 +1,18 @@
+Version 4
+SymbolType BLOCK
+LINE Normal 0 0 0 24
+LINE Normal 0 56 0 80
+LINE Normal -16 28 -16 52
+LINE Normal -16 40 -48 40
+WINDOW 0 16 40 Left 2
+SYMATTR Prefix X
+SYMATTR Value BUTTON
+PIN 0 0 NONE 8
+PINATTR PinName A
+PINATTR SpiceOrder 1
+PIN 0 80 NONE 8
+PINATTR PinName B
+PINATTR SpiceOrder 2
+PIN -48 40 NONE 8
+PINATTR PinName C
+PINATTR SpiceOrder 3
