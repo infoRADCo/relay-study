@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DV-6 길이·전선별 정확도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#14191d,#eef2f4);--soft:light-dark(#4d5a63,#aab7bf);--band:light-dark(#eef1f2,#1a2127);--line:light-dark(#ccd4d8,#38434b);--one:light-dark(#1259a8,#7db7f5);--two:light-dark(#b8420f,#ff9d6b);--hit:light-dark(#ffe9a8,#5a4708)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+.in{max-width:1120px;margin:auto;padding:36px 20px}
+.band{background:var(--band)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.15;font-weight:800;margin:0 0 8px}
+h2{font-size:26px;line-height:1.25;font-weight:800;margin:0 0 8px}h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:72ch}.s{color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}#t1{min-width:660px}#t2,#t3{min-width:480px}#t1 td,#t2 td,code{white-space:nowrap}#pm td:first-child{white-space:nowrap}tr.now td,td.now{background:var(--hit);font-weight:700}a{color:var(--one)}
+:focus-visible{outline:3px solid var(--one);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<nav aria-label="관련 페이지" style="background:var(--ink)"><div style="max-width:1120px;margin:auto;padding:6px 20px;display:flex;flex-wrap:wrap;gap:4px 22px"><a style="color:var(--bg);padding:8px 0;border-bottom:3px solid transparent;text-decoration:none" href="01-circuit.html">시험 회로</a><a style="color:var(--bg);padding:8px 0;border-bottom:3px solid transparent;text-decoration:none" href="02-circuit-my4zn.html">MY4ZN-D2 회로</a><a style="color:var(--bg);padding:8px 0;border-bottom:3px solid transparent;text-decoration:none" href="03-modules.html">모듈 비교</a><span style="color:var(--bg);font-weight:800;padding:8px 0;border-bottom:3px solid var(--bg)" aria-current="page">길이와 정확도</span></div></nav>
+
+<div class="in">
+<style>
+.tool{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px;margin-top:20px}
+@media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr);gap:20px}}
+.c{margin-bottom:14px}.c label{display:flex;justify-content:space-between;gap:8px;font-size:15px}.c output{font-weight:800;font-size:18px}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--one)}
+.tick{display:flex;gap:6px;flex-wrap:wrap}button,select{font:inherit;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.b{display:grid;grid-template-columns:150px minmax(0,1fr) 128px;gap:12px;align-items:center;margin:10px 0}.b i{display:block;height:30px;min-width:3px;transition:width .15s}.b b{font-size:20px;line-height:1.1}.b small{display:block;color:var(--soft);font-weight:400;font-size:13px}
+@media(max-width:480px){.b{grid-template-columns:96px minmax(0,1fr) 92px;gap:8px;font-size:14px}.b b{font-size:17px}}
+#msg{padding:12px 14px;background:var(--band);margin-top:14px;max-width:none}
+</style>
+<h1>보정하면 길이의 영향은 대부분 사라집니다</h1>
+<p class="s">DV-6 + DAVC-6 기준입니다. 모두 계산값이며 실물 측정 전입니다. 오차는 생길 수 있는 최댓값입니다.</p>
+<div class="tool"><div>
+<div class="c"><label for="L">센서에서 DAVC까지 길이<output id="oL" for="L"></output></label><input type="range" id="L" min="1" max="15" step="1" value="15"><div class="tick" id="pL"></div></div>
+<div class="c"><label for="G">전선 굵기<output id="oG" for="G"></output></label><input type="range" id="G" min="0" max="5" step="1" value="3" aria-describedby="gn"><span class="s" id="gn">왼쪽 AWG24가 가장 얇고, 오른쪽 AWG14가 가장 굵습니다. AWG는 숫자가 작을수록 굵은 전선입니다</span></div>
+<div class="c"><label for="P">실제 압력<output id="oP" for="P"></output></label><input type="range" id="P" min="0" max="9" step="1" value="6"></div>
+<div class="c"><label for="T">보정 후 선 온도 상승<output id="oT" for="T"></output></label><input type="range" id="T" min="0" max="40" step="5" value="20"></div>
+<div class="c"><label for="C">보정 후 접점 저항 증가<output id="oC" for="C"></output></label><input type="range" id="C" min="0" max="0.2" step="0.01" value="0.05"><span class="s">접점 하나당. 릴레이가 있는 시나리오 2에만 적용</span></div>
+</div><div>
+<h2 id="hd">최대 오차</h2>
+<div id="bars"></div>
+<p id="msg" aria-live="polite" aria-atomic="true"></p>
+</div></div></div>
+
+<div class="band"><div class="in">
+<h2>1 · 5 · 10 · 15 m 복합표</h2>
+<p class="s" id="t1n"></p>
+<div class="scroll"><table id="t1"></table></div>
+<h3>전선 굵기 × 길이</h3>
+<p><label for="M">표에 보일 값 </label><select id="M"><option value="3">시나리오 2 보정 후</option><option value="2">시나리오 2 보정 전</option><option value="1">시나리오 1 보정 후</option><option value="0">시나리오 1 보정 전</option></select></p>
+<div class="scroll"><table id="t2"></table></div>
+<p class="s">노란 칸이 지금 슬라이더의 조건입니다. DAVC 전압 0.4 V를 넘는 조건은 보정이 다 되지 않을 수 있습니다.</p>
+</div></div>
+
+<div class="in">
+<h2>두 시나리오는 이렇게 연결합니다</h2>
+<table class="stack"><thead><tr><th>시나리오</th><th>연결</th><th>오차에 더해지는 것</th></tr></thead><tbody>
+<tr><td><b style="color:var(--one)">1. 센서 + 리드기</b></td><td>DV-6 → 센서선 3가닥 → DAVC-6 → RS232 → PC</td><td>선 저항</td></tr>
+<tr><td><b style="color:var(--two)">2. 릴레이 추가</b></td><td>DV-6 여러 개 → 센서마다 MY4Z 1개 → DAVC-6 → RS232 → PC. 릴레이 모듈은 별도 포트의 RS-485(또는 RS232)로 명령을 받아 MY4Z 코일을 켬</td><td>선 저항 + 접점 저항 변화 + 전환 직후의 덜 데워진 값</td></tr>
+</tbody></table>
+<h3>정확도에 영향을 주는 요인 (100 mTorr, AWG18, 15 m)</h3>
+<table class="stack"><thead><tr><th>요인</th><th>더해지는 오차</th><th>줄이는 방법</th></tr></thead><tbody>
+<tr><td>DAVC와 센서 자체</td><td>16%</td><td>줄일 수 없는 기본값</td></tr>
+<tr><td>보정하지 않은 선 손실</td><td>약 10%p</td><td>실제로 쓸 선을 연결한 채 보정</td></tr>
+<tr><td>접점이 0.05 Ω씩 변함</td><td>약 1.5%p</td><td>이중 접점인 MY4Z 사용, 반복 전환 시험</td></tr>
+<tr><td>선 온도 20°C 상승</td><td>약 0.7%p</td><td>굵고 짧은 선, 열원과 분리</td></tr>
+<tr><td>접점 열기전력 10 µV</td><td>약 0.4%p (1000 mTorr에서는 약 3%p)</td><td>코일을 오래 켠 릴레이의 열 확인</td></tr>
+<tr><td>전환 후 덜 기다림</td><td>5초면 온도 상승분의 약 18%가 부족 (시정수 2.9초 가정)</td><td>값이 멈춘 뒤 읽기. 처음에는 20초</td></tr>
+<tr><td>통신(RS232, RS-485)</td><td>0%p</td><td>숫자를 나르므로 정확도는 그대로. 통신 오류나 다른 센서를 읽는 실수만 확인</td></tr>
+</tbody></table>
+</div>
+
+<div class="band"><div class="in">
+<style>.f{border-top:3px solid var(--ink);padding:14px 0 18px}.f h3{margin:0 0 6px}.eq{font-size:clamp(17px,2.6vw,22px);font-weight:700;margin:6px 0}.lv{color:var(--two);font-weight:700}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 40px}sub,sup{font-size:.68em;line-height:0}</style>
+<h2>기초 수식</h2>
+<p class="s">주황색 숫자는 지금 슬라이더의 조건을 넣은 값입니다(시나리오 2).</p>
+<div class="g" id="fx"></div>
+<h2 style="margin-top:28px">파라미터 설명</h2>
+<table class="stack"><thead><tr><th>기호</th><th>뜻</th><th>값</th><th>커지면</th><th>근거</th></tr></thead><tbody id="pm"></tbody></table>
+</div></div>
+
+<div class="in">
+<h2>모듈과 배선</h2>
+<p>구매할 모듈, 통신 구성, 배선과 사용 방법은 따로 정리했습니다. <a href="03-modules.html">DV-6 릴레이 시험 모듈 검토</a></p>
+</div>
+
+<div class="band"><div class="in">
+<h2>작은 시험실에서는 저항으로 긴 선을 흉내 낼 수 있습니다</h2>
+<p>가능합니다. 짧은 선의 <b>3번과 5번에 저항을 하나씩 직렬로</b> 넣으면 긴 선의 히터 손실을 똑같이 만들 수 있습니다. 7번 신호선에는 필요 없습니다.</p>
+<p style="font-size:20px">지금 조건(<span id="lc"></span>)에 넣을 저항: <b class="lv" id="lr"></b></p>
+<div class="scroll"><table id="t3"></table></div>
+<h3>시험 순서</h3>
+<ol><li>짧은 선으로 직접 연결하고 고진공이나 기준 튜브 DB-20에서 7번 핀 전압을 기록합니다.</li><li>한 가닥에만 1 Ω을 넣습니다. 전압이 약 10% 줄면 위 수식이 맞습니다. 줄지 않으면 이 페이지의 손실 값은 쓸 수 없습니다.</li><li>1 Ω을 빼고, 위 표의 저항을 두 가닥에 넣어 15 m를 흉내 냅니다.</li><li>그 상태에서 보정합니다. 대기압에서 ATM을 먼저, 낮은 압력에서 HTR을 나중에 맞춥니다.</li><li>MY4Z를 넣고 30번 켜고 끄며 전압이 흔들리는 폭을 봅니다. 1% 안이면 표의 접점 가정과 비슷합니다.</li></ol>
+<h3>주의할 점</h3>
+<ul><li><b>대기압에서는 확인할 수 없습니다.</b> 센서 신호가 거의 0이라 저항을 넣어도 차이가 보이지 않습니다. 진공 펌프나 DB-20이 필요합니다. 펌프가 있으면 0.1 mTorr 아래까지 내린 뒤 비교하세요. 그 아래에서는 신호가 압력에 거의 영향을 받지 않아 선과 접점의 차이만 보입니다.</li><li>DB-20은 DV-6와 같게 만든 밀봉 튜브라 펌프 없이 보정할 수 있습니다. <a href="https://idealspectroscopy.com/Teledyne-Hastings-DB-20-Reference-Tube/pp/P105330">미국 판매가는 819달러</a>입니다.</li><li>저항은 1% 금속피막을 쓰고 납땜합니다. 브레드보드의 접촉 저항은 넣으려는 값만큼 클 수 있습니다.</li><li>저항으로는 15 m 선에 들어오는 잡음과 온도 변화를 흉내 낼 수 없습니다. 마지막에는 실제 15 m 선을 감아 놓고 한 번 확인합니다.</li></ul>
+<h3>이 값의 한계</h3>
+<p>히터 손실은 DAVC가 전압이 일정한 전원이고 센서 전압이 히터 전력에 비례한다는 가정에 기대고 있습니다. 압력 오차는 매뉴얼 압력식의 모양을 추정해 계산했습니다. 다른 자료의 특성표를 쓰면 AWG22 15 m의 100 mTorr 오차는 +28이 아니라 +30~+50 mTorr입니다.</p>
+</div></div>
+
+<script>{
+const $=i=>document.getElementById(i),GA=[[24,.0842,.205],[22,.053,.326],[20,.0333,.518],[18,.021,.823],[16,.0132,1.31],[14,.00829,2.08]],PS=[1,2,5,10,20,50,100,200,500,1000],LS=[1,5,10,15];
+const a=-1623.22,b=-58.0442,c=-11732.2,d=-130.397,e=13338.17,RH=18,RC=.1,V0=.38;
+const pf=v=>(a+c*v+e*v*v)/(1+b*v+d*v*v);
+const vf=p=>{const A=e-d*p,B=c-b*p,C=a-p,s=Math.sqrt(B*B-4*A*C);return[(-B+s)/(2*A),(-B-s)/(2*A)].find(x=>x>0&&x<1.1)};
+const H=x=>(RH/(RH+x))**2,err=(p,k)=>pf(vf(p)*k)-p+.15*p+1;
+const calc=(r,L,p,t,dc)=>{const w=2*r*L,wt=w*(1+.00393*t);return{w,loss1:1-H(w),loss2:1-H(w+2*RC),v1:V0*(1+w/RH),v2:V0*(1+(w+2*RC)/RH),k2:H(wt+2*(RC+dc))/H(w+2*RC),
+ e:[err(p,H(w)),err(p,H(wt)/H(w)),err(p,H(w+2*RC)),err(p,H(wt+2*(RC+dc))/H(w+2*RC))]}};
+const pc=(x,p)=>{const q=100*x/p;return q.toFixed(q<100?1:0)+'%'},mt=x=>x.toFixed(x<10?1:0)+' mTorr';
+const ids=['L','G','P','T','C','M'];
+$('pL').innerHTML=LS.map(l=>`<button type="button" data-l="${l}">${l} m</button>`).join('');
+$('pm').innerHTML=[
+['R<sub>h</sub>','센서 히터의 저항','18 Ω','손실이 작아짐','0.38 V ÷ 21 mA, Sam\'s Laser FAQ'],
+['V<sub>h</sub>','DAVC가 히터에 거는 전압','0.38 V. 사양 0.3~0.4 V','히터가 더 뜨거워짐','DAVC 매뉴얼 1.4절, FAQ'],
+['r','전선 1 m의 저항','AWG18에서 0.021 Ω','손실이 커짐','구리선 일반값'],
+['L','센서에서 DAVC까지 편도 길이','1~15 m','손실이 커짐','사용 조건'],
+['R<sub>w</sub>','전선 한 가닥의 저항','r × L','손실이 커짐','계산'],
+['R<sub>c</sub>','릴레이 접점 하나의 저항','0.1 Ω으로 넉넉하게 잡음','손실이 커짐','Omron 자료의 최대 0.05~0.1 Ω'],
+['ΔR<sub>c</sub>','보정한 뒤 늘어난 접점 저항','0.05 Ω으로 가정','보정 후 오차가 커짐','측정 필요'],
+['α','구리 저항의 온도 계수','1°C에 0.393%','온도 영향이 커짐','물성값'],
+['ΔT','보정한 뒤 선 온도 상승','20°C로 가정','보정 후 오차가 커짐','측정 필요'],
+['H','손실이 없을 때와 비교한 히터 전력','0~1','1에 가까울수록 손실이 작음','계산'],
+['k','보정 후 남은 신호 비율','0~1','1에 가까울수록 보정이 잘 유지됨','계산'],
+['V','센서 신호를 0~1 V로 키운 값','고진공에서 약 1 V','압력이 낮다는 뜻','DAVC 매뉴얼 3.3절'],
+['a~e','DV-6 압력식의 상수','−1623.22, −58.0442, −11732.2, −130.397, 13338.17','-','DAVC 매뉴얼 3.3절. 식의 모양은 원문 확인 필요'],
+['R<sub>in</sub>','DAVC의 신호 입력 저항','10 MΩ으로 가정','신호선 손실이 작아짐','제조사 문의 필요']
+].map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<b>${x}</b>`}</td>`).join('')}</tr>`).join('');
+const draw=()=>{
+const L=+$('L').value,[g,r,mm]=GA[$('G').value],p=PS[$('P').value],t=+$('T').value,dc=+$('C').value,o=calc(r,L,p,t,dc),base=.15*p+1;
+$('oL').textContent=L+' m';$('oG').textContent=`AWG${g} (${mm.toFixed(2)} mm²)${g===24?' 가장 얇음':g===14?' 가장 굵음':''}`;$('oP').textContent=p+' mTorr';$('oT').textContent=t+'°C';$('oC').textContent=dc.toFixed(2)+' Ω';
+$('G').setAttribute('aria-valuetext','AWG'+g);$('P').setAttribute('aria-valuetext',p+' mTorr');
+for(const x of $('pL').children)x.setAttribute('aria-pressed',+x.dataset.l===L);
+$('hd').textContent=`${p} mTorr에서 최대 오차`;
+const mx=Math.max(calc(GA[0][1],15,p,t,dc).e[2],o.e[3]),rows=[['원래 정확도',base,'var(--soft)'],['1. 보정 전',o.e[0],'var(--one)',1],['1. 보정 후',o.e[1],'var(--one)'],['2. 릴레이, 보정 전',o.e[2],'var(--two)',1],['2. 릴레이, 보정 후',o.e[3],'var(--two)']];
+$('bars').innerHTML=rows.map(([n,x,col,h])=>`<div class="b"><span>${n}</span><i style="width:${Math.min(100,100*x/mx).toFixed(1)}%;${h?`border:3px solid ${col}`:`background:${col}`}"></i><b>${pc(x,p)}<small>${mt(x)}</small></b></div>`).join('')+'<p class="s">빈 막대는 보정 전, 채운 막대는 보정 후입니다.</p>';
+const add=100*(o.e[3]-base)/p,rel=100*(o.e[3]-o.e[1])/p;
+$('msg').innerHTML=`보정 후 원래보다 <b>${add.toFixed(1)}%p</b> 나빠지고, 그중 릴레이의 몫은 <b>${rel.toFixed(1)}%p</b>입니다. 보정에 필요한 DAVC 전압은 <b>${o.v2.toFixed(3)} V</b>로 `+(o.v2>.4?'사양 0.4 V를 넘어 <b>보정이 다 되지 않을 수 있습니다.</b>':o.v2>.395?'사양 0.4 V 안이지만 여유가 거의 없습니다.':'사양 0.4 V 안입니다.');
+$('t1n').textContent=`AWG${g}, ${p} mTorr, 보정 후 온도 +${t}°C, 접점 +${dc.toFixed(2)} Ω. 원래 정확도는 ${pc(base,p)}입니다.`;
+$('t1').innerHTML='<thead><tr><th>길이</th><th>히터 손실 1 / 2</th><th>1. 보정 전</th><th>1. 보정 후</th><th>2. 보정 전</th><th>2. 보정 후</th><th>필요 전압 (2)</th></tr></thead><tbody>'+LS.map(l=>{const q=calc(r,l,p,t,dc);return`<tr class="${l===L?'now':''}"><td><b>${l} m</b></td><td>${(100*q.loss1).toFixed(1)} / ${(100*q.loss2).toFixed(1)}%</td>${q.e.map(x=>`<td>${pc(x,p)}</td>`).join('')}<td>${q.v2.toFixed(3)} V${q.v2>.4?' 초과':''}</td></tr>`}).join('')+'</tbody>';
+const m=+$('M').value;
+$('t2').innerHTML='<thead><tr><th>전선</th>'+LS.map(l=>`<th>${l} m</th>`).join('')+'</tr></thead><tbody>'+GA.map(([G,R,A])=>`<tr><td><b>AWG${G}</b> <span class="s">${A.toFixed(2)} mm²</span></td>${LS.map(l=>`<td class="${G===g&&l===L?'now':''}">${pc(calc(R,l,p,t,dc).e[m],p)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+const Rw=r*L,h=1-o.loss2,v=vf(p),x2=v*o.k2;
+$('fx').innerHTML=[
+['1. 전선 저항','R<sub>w</sub> = r × L',`${r} × ${L} = ${Rw.toFixed(3)} Ω`,'긴 선과 가는 선일수록 커집니다. 한 가닥의 값입니다.'],
+['2. 히터 전력 비율','H = [R<sub>h</sub> ÷ (R<sub>h</sub> + 2(R<sub>w</sub> + R<sub>c</sub>))]²',`[18 ÷ (18 + 2(${Rw.toFixed(3)} + 0.1))]² = ${h.toFixed(3)}`,'전류가 3번으로 가서 5번으로 돌아와 선과 접점을 두 번 지납니다. 시나리오 1에서는 R<sub>c</sub>를 뺍니다.'],
+['3. 보정에 필요한 전압','V<sub>필요</sub> = V<sub>h</sub> ÷ √H',`0.38 ÷ √${h.toFixed(3)} = ${o.v2.toFixed(3)} V`,'HTR 손잡이로 전압을 이만큼 올려야 손실이 메워집니다.'],
+['4. 보정 후 남는 비율','k = H(R<sub>w</sub>(1 + αΔT), R<sub>c</sub> + ΔR<sub>c</sub>) ÷ H(R<sub>w</sub>, R<sub>c</sub>)',`k = ${o.k2.toFixed(4)}, 신호 ${(100*(1-o.k2)).toFixed(2)}% 감소`,'보정한 순간에는 1입니다. 그 뒤 온도와 접점이 변한 만큼만 1에서 멀어집니다.'],
+['5. 전압을 압력으로','P = (a + cV + eV²) ÷ (1 + bV + dV²)',`V ${v.toFixed(4)} → ${x2.toFixed(4)}, 표시 ${p} → ${pf(x2).toFixed(1)} mTorr`,'신호가 줄면 압력은 실제보다 높게 표시됩니다.'],
+['6. 최대 오차','오차 = (0.15P + 1) + (P<sub>표시</sub> − P)',`${base.toFixed(2)} + ${(pf(x2)-p).toFixed(2)} = ${o.e[3].toFixed(2)} mTorr (${pc(o.e[3],p)})`,'앞은 DV-6의 원래 허용오차, 뒤는 선과 릴레이가 더한 몫입니다.'],
+['7. 신호선 손실','손실 = R<sub>선로</sub> ÷ (R<sub>in</sub> + R<sub>h</sub>/4 + R<sub>선로</sub>),  R<sub>선로</sub> = 1.5(R<sub>w</sub> + R<sub>c</sub>)',`${(100*1.5*(Rw+RC)/(1e7+4.5+1.5*(Rw+RC))).toFixed(6)}%`,'너무 작아 위 오차에 넣지 않았습니다.']
+].map(([n,q,l,s])=>`<div class="f"><h3>${n}</h3><div class="eq">${q}</div><div class="lv">${l}</div><p class="s" style="margin:6px 0 0">${s}</p></div>`).join('');
+$('lc').textContent=`AWG${g}, ${L} m`;$('lr').textContent=`${Rw.toFixed(2)} Ω × 2개`;
+$('t3').innerHTML='<thead><tr><th>흉내 낼 선</th>'+LS.map(l=>`<th>${l} m</th>`).join('')+'</tr></thead><tbody>'+GA.filter(x=>[22,18,16].includes(x[0])).map(([G,R])=>`<tr><td><b>AWG${G}</b></td>${LS.map(l=>`<td>${(R*l).toFixed(2)} Ω<br><span class="s">신호 −${(100*(1-H(2*R*l))).toFixed(1)}%</span></td>`).join('')}</tr>`).join('')+'</tbody>';
+};
+const hot=window.claude?.hot,start=s=>{for(const i of ids)if(s&&s[i]!=null)$(i).value=s[i];draw()};
+for(const i of ids)$(i).addEventListener('input',draw);
+$('pL').addEventListener('click',v=>{const l=v.target.dataset.l;if(l){$('L').value=l;draw()}});
+hot?.snapshot?.(()=>Object.fromEntries(ids.map(i=>[i,$(i).value])));
+draw();hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>

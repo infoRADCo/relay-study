@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DV-6 릴레이 시험 모듈 검토</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#14191d,#eef2f4);--soft:light-dark(#4d5a63,#aab7bf);--band:light-dark(#eef1f2,#1a2127);--line:light-dark(#ccd4d8,#38434b);--one:light-dark(#1259a8,#7db7f5);--two:light-dark(#b8420f,#ff9d6b);--hit:light-dark(#ffe9a8,#5a4708)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+.in{max-width:1120px;margin:auto;padding:36px 20px}.band{background:var(--band)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.15;font-weight:800;margin:0 0 12px}h2{font-size:26px;line-height:1.25;font-weight:800;margin:0 0 10px}h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 12px;max-width:72ch}.s{color:var(--soft);font-size:14px}li{margin-bottom:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft)}tr.now td{background:var(--hit)}a{color:var(--one)}code{white-space:nowrap}.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 8px 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--soft);font-size:14px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])'))c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||''}).observe(document,{childList:true,subtree:true})</script></head><body>
+<nav aria-label="관련 페이지" style="background:var(--ink)"><div style="max-width:1120px;margin:auto;padding:6px 20px;display:flex;flex-wrap:wrap;gap:4px 22px"><a style="color:var(--bg);padding:8px 0;border-bottom:3px solid transparent;text-decoration:none" href="01-circuit.html">시험 회로</a><a style="color:var(--bg);padding:8px 0;border-bottom:3px solid transparent;text-decoration:none" href="02-circuit-my4zn.html">MY4ZN-D2 회로</a><span style="color:var(--bg);font-weight:800;padding:8px 0;border-bottom:3px solid var(--bg)" aria-current="page">모듈 비교</span><a style="color:var(--bg);padding:8px 0;border-bottom:3px solid transparent;text-decoration:none" href="04-accuracy.html">길이와 정확도</a></div></nav>
+<div class="in">
+<h1>기성품을 조합하면 시험할 수 있습니다</h1>
+<p>4극 릴레이와 통신 기능이 한 몸인 완제품은 찾지 못했습니다. 대신 <b>통신 모듈이 4극 릴레이의 코일을 켜는 구성</b>이면 회로를 새로 만들지 않고 시험할 수 있습니다.</p>
+<table class="stack"><thead><tr><th>역할</th><th>권장</th><th>이유</th></tr></thead><tbody>
+<tr><td>센서선 전환</td><td><b>Omron MY4ZN-D2 DC24</b> + 14핀 소켓, 센서마다 1조</td><td>4극 이중 접점이라 단일 접점보다 약한 신호에 유리하고(10 mV 보증은 아님), 코일 보호 다이오드와 표시등이 들어 있음</td></tr>
+<tr><td>릴레이 제어</td><td><b>보유한 NNK 8채널 보드</b>. 없거나 못 쓰면 JK-MR-4</td><td>NNK는 RS-485 통신 시험을 이미 마쳐 새로 살 필요가 없음</td></tr>
+<tr><td>압력 측정</td><td>DAVC-6, RS232로 PC에 연결</td><td>DV-6와 짝인 모델</td></tr>
+</tbody></table>
+<p class="s" style="margin-top:12px">기준일 2026-12-31. 실물 시험 전의 검토입니다.</p>
+</div>
+
+<div class="band"><div class="in">
+<style>.d{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:10px 8px;align-items:center;margin:16px 0}.d div{padding:14px 10px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:6px}.d .k1{background:var(--one);color:var(--bg);border:0;font-weight:700}.d .k2{background:var(--two);color:var(--bg);border:0;font-weight:700}.d span{font-size:22px;text-align:center}.d small{display:block;font-weight:400}
+@media(max-width:700px){.d{grid-template-columns:minmax(0,1fr)}.d span{transform:rotate(90deg);line-height:1}}</style>
+<h2>RS232는 DAVC에만, 릴레이는 RS-485로 제어합니다</h2>
+<p>두 통신은 서로 독립입니다. 센서의 mV 신호는 어느 통신선도 지나지 않으므로 통신 방식은 측정 정확도에 영향을 주지 않습니다.</p>
+<h3 style="color:var(--one)">압력 읽기: RS232</h3>
+<div class="d"><div>PC</div><span>↔</span><div class="k1">USB-RS232 변환기</div><span>↔</span><div class="k1">DAVC-6<small>1대에 포트 1개</small></div><span>↔</span><div>선택된 DV-6<small>MY4ZN-D2 접점을 거침</small></div></div>
+<h3 style="color:var(--two)">센서 고르기: RS-485</h3>
+<div class="d"><div>PC</div><span>→</span><div class="k2">USB-RS485 변환기</div><span>→</span><div class="k2">릴레이 제어 모듈<small>여러 대 연결 가능</small></div><span>→</span><div>MY4ZN-D2 코일<small>24 V, 약 38 mA</small></div></div>
+<table class="stack"><thead><tr><th>항목</th><th>DAVC-6</th><th>릴레이 제어 모듈</th></tr></thead><tbody>
+<tr><td>통신</td><td><b>RS232만 지원</b></td><td><b>RS-485 권장</b>. RS232도 가능</td></tr>
+<tr><td>연결 수</td><td>포트 하나에 DAVC 1대</td><td>한 쌍의 선에 여러 대. 주소로 구분</td></tr>
+<tr><td>거리</td><td>보통 15 m까지. DAVC 케이블은 CE 기준 3 m 이하</td><td>긴 배선에 유리</td></tr>
+<tr><td>설정</td><td>9600 또는 19200, 8N1</td><td>9600, 8N1 (JK-MR-4)</td></tr>
+<tr><td>나르는 것</td><td>압력값</td><td>켜기와 끄기 명령</td></tr>
+</tbody></table>
+</div></div>
+
+<div class="in">
+<h2>모듈 후보</h2>
+<h3>센서선을 전환하는 4극 릴레이</h3>
+<table class="stack"><thead><tr><th>제품</th><th>접점</th><th>코일 다이오드</th><th>가격</th><th>판단</th></tr></thead><tbody>
+<tr class="now"><td><b>MY4ZN-D2 DC24</b></td><td>4극, 이중 접점</td><td>내장</td><td><a href="https://shopyp.co.kr/product/%EC%98%A4%EB%AF%80%EB%A1%A0-%EB%A6%B4%EB%A0%88%EC%9D%B4-my4zn-d2-dc24/1598/">영풍산전 15,300원</a></td><td><b>성능은 가장 적합.</b> 현재 품절이며 예약 주문은 3~30일</td></tr>
+<tr><td>MY4Z DC24</td><td>4극, 이중 접점</td><td>없음. 1N4007 추가</td><td>소켓 포함 40,860원(기존 조사), <a href="https://www.digikey.com/en/products/detail/omron-automation-and-safety/MY4Z-DC24-S/369757">DigiKey 21.68달러</a>(재고 있음)</td><td><b>품절일 때 대안.</b> 다이오드를 따로 달아야 함</td></tr>
+<tr><td>Phoenix 2903308</td><td>4극, 단일 접점</td><td>내장</td><td>소켓 포함 23,510원(기존 조사)</td><td>제외. 최소 5 mA가 필요해 mV 신호에 맞지 않음</td></tr>
+<tr><td>MY4N-D2 DC24</td><td>4극, 단일 접점</td><td>내장</td><td><a href="https://www.devicemart.co.kr/goods/view?no=12719694">디바이스마트 14,190원</a></td><td>제외. 이중 접점이 아님</td></tr>
+</tbody></table>
+<h3>코일을 켜는 제어 모듈</h3>
+<table class="stack"><thead><tr><th>제품</th><th>통신</th><th>채널</th><th>가격</th><th>판단</th></tr></thead><tbody>
+<tr class="now"><td><b>NNK RLY_485_24V_8CH</b></td><td>RS-485</td><td>8</td><td>보유</td><td><b>1순위.</b> 네 가지 속도에서 통신 오류 0건 기록. 통신이 약 30초 끊기면 모두 꺼짐</td></tr>
+<tr><td><b>JK-MR-4</b></td><td>RS-485, RS232</td><td>4</td><td><a href="https://www.devicemart.co.kr/goods/view?no=12521324">디바이스마트 38,500원</a> (상품번호 12521324)</td><td><b>2순위.</b> 국내 구매, 준비 기간 2~3일</td></tr>
+<tr><td>Waveshare Modbus RTU Relay (B)</td><td>RS-485</td><td>8</td><td><a href="https://www.waveshare.com/modbus-rtu-relay-b.htm">29.99달러</a></td><td>장비에 넣을 때 후보. 전원과 신호 절연, 서지 보호 있음. 해외 배송 기간 확인</td></tr>
+</tbody></table>
+<p class="s" style="margin-top:10px">이 모듈들의 자체 릴레이는 채널마다 한 선만 전환합니다. 센서선을 직접 연결하지 않고 MY4ZN-D2의 코일만 켭니다.</p>
+</div>
+
+<div class="band"><div class="in">
+<h2>구매 목록 (센서 2개 시험)</h2>
+<table class="stack"><thead><tr><th>품목</th><th>수량</th><th>NNK 보드를 쓸 때</th><th>JK-MR-4를 살 때</th></tr></thead><tbody>
+<tr><td>MY4ZN-D2 DC24</td><td>2</td><td>30,600원</td><td>30,600원</td></tr>
+<tr><td>14핀 소켓 <a href="https://www.devicemart.co.kr/goods/view?no=15693573">PYFZ-14</a> (4~5일)</td><td>2</td><td>39,248원</td><td>39,248원</td></tr>
+<tr><td>릴레이 제어 모듈</td><td>1</td><td>보유</td><td>38,500원</td></tr>
+<tr><td>USB-RS485 변환기</td><td>1</td><td>1,430원</td><td>1,430원</td></tr>
+<tr><td>9핀 단자대 커넥터 <a href="https://www.devicemart.co.kr/goods/view?no=14566361">DB9F-2359</a> (DAVC 연결용)</td><td>1</td><td>4,180원</td><td>4,180원</td></tr>
+<tr class="now"><td><b>합계</b></td><td></td><td><b>75,458원</b></td><td><b>113,958원</b></td></tr>
+</tbody></table>
+<p class="s" style="margin-top:10px">부가세를 포함한 값이며 배송비는 별도입니다. 릴레이 가격의 부가세 포함 여부는 확인하지 못했습니다. USB-RS232 변환기 1개와 24 V ±5% 전원이 없으면 따로 준비합니다. 릴레이의 국내 재고와 납기는 판매처에 확인해야 하며, 1월 1일 휴일이 끼어 있습니다.</p>
+<p>센서를 늘릴 때는 센서 하나마다 릴레이와 소켓 1조(34,924원)를 더합니다. NNK는 8개, JK-MR-4는 4개까지 됩니다.</p>
+</div></div>
+
+<div class="in">
+<h2>연결과 사용 방법</h2>
+<table class="stack"><thead><tr><th>릴레이 극</th><th>COM</th><th>NO</th></tr></thead><tbody>
+<tr><td>1극</td><td>DAVC 센서선 3번</td><td>DV-6 3번 (히터)</td></tr><tr><td>2극</td><td>DAVC 센서선 5번</td><td>DV-6 5번 (히터)</td></tr><tr><td>3극</td><td>DAVC 센서선 7번</td><td>DV-6 7번 (신호)</td></tr><tr><td>4극</td><td>비워 둠</td><td>비워 둠</td></tr></tbody></table>
+<p style="margin-top:12px">코일은 24 V(+) → 제어 모듈의 COM → NO → 릴레이 코일(+) → 코일(−) → 24 V(−) 순서입니다. 코일 극성은 릴레이 옆면의 그림으로 확인합니다.</p>
+<p><b>센서선에 24 V가 닿으면 히터가 탈 수 있습니다.</b> 처음에는 센서와 DAVC를 떼고 릴레이만 움직여 봅니다.</p>
+<ol><li>모든 릴레이를 끕니다.</li><li>0.05초 뒤 읽을 센서의 릴레이 하나만 켭니다.</li><li>값이 멈출 때까지 기다립니다. 처음에는 20초로 시작합니다.</li><li>기다리는 동안에도 NNK 보드와 10초마다 통신합니다. 약 30초 끊기면 릴레이가 꺼집니다.</li><li>DAVC 압력을 RS232로 읽어 센서 번호와 함께 저장합니다.</li></ol>
+<h3>JK-MR-4 명령 (주소 1)</h3>
+<div class="scroll"><table><thead><tr><th>채널</th><th>켜기</th><th>끄기</th></tr></thead><tbody><tr><td>1</td><td><code>01 05 00 00 FF 00 8C 3A</code></td><td><code>01 05 00 00 00 00 CD CA</code></td></tr><tr><td>2</td><td><code>01 05 00 01 FF 00 DD FA</code></td><td><code>01 05 00 01 00 00 9C 0A</code></td></tr></tbody></table></div>
+<p class="s" style="margin-top:8px">NNK 보드는 기존 시험에서 쓴 명령을 그대로 씁니다.</p>
+</div>
+
+<div class="band"><div class="in">
+<h2>이 시험으로 판단할 것</h2>
+<table class="stack"><thead><tr><th>순서</th><th>시험</th><th>합격 기준</th></tr></thead><tbody>
+<tr><td>1</td><td>센서 없이 명령으로 릴레이 전환</td><td>네 극이 모두 전환되고, 명령하지 않은 릴레이는 꺼져 있음</td></tr>
+<tr><td>2</td><td>고진공에서 직접 연결과 릴레이 연결 비교</td><td>릴레이를 넣어 생긴 전압 감소가 약 2% 이내</td></tr>
+<tr><td>3</td><td>같은 센서를 30번 전환</td><td>전압이 흔들리는 폭 1% 이내</td></tr>
+<tr><td>4</td><td>전환 후 값이 멈추는 시간 측정</td><td>센서 수를 곱한 한 바퀴 시간이 쓸 만한가</td></tr>
+<tr><td>5</td><td>센서 2개를 번갈아 측정</td><td>각각 직접 연결했을 때의 값과 DAVC 정확도 안에서 일치</td></tr>
+</tbody></table>
+<h3>주문 전에 확인할 것</h3>
+<ul><li>NNK 보드를 이 시험에 쓸 수 있는지</li><li>MY4ZN-D2의 입고일. 늦으면 MY4Z DC24와 1N4007로 대체</li><li>PYFZ-14 소켓에 MY4ZN-D2가 맞는지 판매처 확인</li><li>DAVC-6 전원 극성(3번 녹색, 4번 청색)을 제조사에 확인</li></ul>
+<p>선 길이와 굵기에 따른 오차 계산은 <a href="04-accuracy.html">DV-6 길이·전선별 정확도</a>에 있습니다.</p>
+</div></div>
+</body></html>
